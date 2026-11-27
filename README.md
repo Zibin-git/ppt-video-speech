@@ -213,6 +213,21 @@ PPTVS_IMAGE_PROVIDER=placeholder
 
 冒烟测试不调用网络，只验证 PPTX 解析、故事兜底、HTML 构建与配置解析。
 
+## GitHub Actions（推送后自动检查）
+
+仓库自带 `.github/workflows/ci.yml`。首次 `git push` 之后，GitHub 会在 **Ubuntu x64 / macOS Apple Silicon / Windows x64** 三种 runner 上自动运行：
+
+- 安装 `requirements.txt` 依赖
+- 运行 `scripts/check_env.py`，打印各平台探测到的 Python / FFmpeg / 字幕字体 / LLM provider（不要求预装 FFmpeg）
+- 运行离线冒烟测试：PPTX 解析、故事兜底、HTML 构建、provider 占位行为
+- 另外检查 tracked 文件中没有平台二进制（`.exe/.dll/.so/.dylib`）或疑似密钥
+
+该 workflow **不需要任何 API Key 或 Secret**，也不会调用智谱 / CogView / Edge TTS 等网络服务。
+
+> 注意：GitHub Actions 不能用来创建承载它自己的仓库 —— 没有仓库就没有 workflow 的载体。首次建仓 + 首次 push 仍需通过 GitHub 网页或带权限的 API 完成；workflow 只在代码进入仓库后生效。
+>
+> 如果以后想让 Actions 自动执行“上传 PPT → 生成演讲视频 → 发布 GitHub Pages”，可在仓库 Settings → Secrets 中配置 `ZHIPU_API_KEY`，再增加一个 `workflow_dispatch` 工作流。这属于可选增强，当前 CI 不涉及。
+
 ## 推送到 GitHub
 
 ```bash
