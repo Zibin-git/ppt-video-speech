@@ -104,7 +104,7 @@ def build_presentation(meta, stories, task_dir):
 <style>
 :root{{--bg:#0e1014;--sheet:#191c22;--sheet2:#20242c;--line:#343945;--text:#eef1f6;--muted:#a7b0be;--accent:#6ec7d9;--gold:#e0b978}}
 *{{box-sizing:border-box}}
-html,body{{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}}
+html,body{{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}}
 body{{overflow:hidden}}
 #top{{height:58px;display:flex;align-items:center;gap:14px;padding:0 22px;border-bottom:1px solid var(--line);background:#13161b}}
 #brand{{font-weight:700;color:var(--accent);font-size:15px;max-width:38vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

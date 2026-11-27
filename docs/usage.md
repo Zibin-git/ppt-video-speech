@@ -9,13 +9,16 @@
 
 ### FFmpeg
 
-选用的三种方式之一：
+仓库不附带任何 FFmpeg 二进制，请安装与**本机 CPU 架构匹配**的版本：
 
-1. 已加入 `PATH`：`ffmpeg -version` 能运行即可。
+1. 已加入 `PATH`：`ffmpeg -version` 能运行即可（Windows x64/ARM64、macOS Intel/Apple Silicon、Linux x86_64/ARM64 均可）。
+   - Windows：`winget install Gyan.FFmpeg` 或 `scoop install ffmpeg`
+   - macOS：`brew install ffmpeg`
+   - Linux：`sudo apt install ffmpeg` 或对应发行版包管理器
 2. 放到仓库的 `.local-tools/ffmpeg/bin/`（Windows 为 `ffmpeg.exe`，其他系统为 `ffmpeg`）。该目录被 `.gitignore` 忽略，适合本地放置二进制。
 3. 在 `.env` 中设置 `PPTVS_FFMPEG=/absolute/path/to/ffmpeg`。
 
-页面顶部 `FFmpeg` 状态为绿色即表示探测成功。
+页面顶部 `FFmpeg` 状态为绿色即表示探测成功。可运行 `python scripts/check_env.py` 查看当前系统、Python、FFmpeg 路径与版本、字幕字体。
 
 ### LLM provider 与密钥
 
@@ -117,6 +120,6 @@ storage/<task_id>/
 - **状态灯 Key 不亮**：检查 `.env` 或环境变量 `ZHIPU_API_KEY`，修改后重启服务。
 - **分析显示 local_fallback**：接口超时、限流或 Key 无效；故事梗概可直接编辑后继续。
 - **出图 429**：CogView 限流会自动退避重试；日志会显示重试次数。
-- **字幕字体异常**：字幕使用系统 `Microsoft YaHei`；Linux 若缺少该字体会回退到系统中文字体，可在 `app/scene_engine.py` 的 `sub_filter` 中修改。
+- **字幕字体异常**：字幕字体按平台自动选择（Windows `Microsoft YaHei`、macOS `PingFang SC`、Linux `Noto Sans CJK SC`）。若系统缺少对应中文字体，或在其它架构/发行版上字体名不同，设置 `.env` 中的 `PPTVS_SUBTITLE_FONT=你的字体名` 即可，无需改代码。Linux 可先安装 `fonts-noto-cjk`。
 - **视频比例**：CogView 要求尺寸为 16 的倍数，界面三种比例均合规；如需自定义比例，请同步检查 `server.py` 的 `size` 映射与 `scene_engine.py` 的 `aspect_map`。
 - **端口冲突**：设置 `PPTVS_PORT` 为其他端口，启动脚本与停止脚本都会读取该环境变量。

@@ -242,9 +242,11 @@ def main():
 
     # cwd=story_dir and relative SRT name: avoids libass parsing a Windows path
     # containing Chinese characters and a drive colon.
+    font = str(config.SUBTITLE_FONT).replace("'", "\\'")
     sub_filter = (
         "subtitles=subtitle.srt:"
-        "force_style='FontName=Microsoft YaHei,Fontsize=22,Outline=2,Shadow=0,Alignment=2,MarginV=28'"
+        "force_style='FontName=%s,Fontsize=22,Outline=2,Shadow=0,Alignment=2,MarginV=28'"
+        % font
     )
     run([str(FFMPEG), "-y", "-i", str(combined), "-i", str(audio_all),
          "-vf", sub_filter, "-c:v", "libx264", "-preset", "fast",

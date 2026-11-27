@@ -4,6 +4,26 @@
 
 这是一个**完全独立**的仓库：不依赖任何其他本地项目目录，所有路径都相对于本仓库或来自环境变量。
 
+## 跨平台与硬件架构
+
+仓库**不提交任何操作系统或 CPU 架构相关的二进制文件**（FFmpeg、Python 都由使用者自行提供）。代码只用 Python 标准库路径处理和环境变量，因此：
+
+| 平台 | 说明 |
+| --- | --- |
+| Windows x64 / ARM64 | 安装匹配架构的 Python，把 `ffmpeg.exe` 加入 PATH 或设置 `PPTVS_FFMPEG` |
+| macOS Intel / Apple Silicon | 用 `python3` + `brew install ffmpeg`，或把 ffmpeg 放到 `.local-tools/ffmpeg/bin/ffmpeg` |
+| Linux x86_64 / ARM64 | 用系统包管理器安装 `ffmpeg`，同样支持 `.local-tools/ffmpeg/bin/ffmpeg` |
+
+仓库内 `.local-tools/` 与 `tools/ffmpeg/` 都被 `.gitignore` 忽略，仅作为**本机可选**的 FFmpeg 放置位置；换机器、换 CPU 时只需换掉本地 FFmpeg，代码与仓库内容无需改变。
+
+中文字幕字体按平台自动选择（Windows `Microsoft YaHei`、macOS `PingFang SC`、Linux `Noto Sans CJK SC`），可用 `PPTVS_SUBTITLE_FONT` 覆盖。生成的 HTML 字体栈也包含这些跨平台字体。
+
+可以用下面的命令检查本机环境（不联网、不需要密钥）：
+
+```bash
+python scripts/check_env.py
+```
+
 ## 功能
 
 - **PPTX 解析**：直接读取 OOXML（标准库），提取每页标题、正文和演讲备注；无需 `python-pptx`，文件不上传云端。
@@ -48,7 +68,11 @@ ppt-video-speech/
 ### 前置条件
 
 1. Python 3.9+（含 `venv` 与 `pip`）。
-2. FFmpeg：放在 `PATH` 中，或放到 `.local-tools/ffmpeg/bin/ffmpeg.exe`（Windows）/ `.local-tools/ffmpeg/bin/ffmpeg`（macOS/Linux），或设置 `PPTVS_FFMPEG` 指向可执行文件。
+2. FFmpeg（请使用与**你本机 CPU 架构匹配**的版本）：
+   - Windows：`winget install Gyan.FFmpeg` 或 `scoop install ffmpeg`，并确保 `ffmpeg.exe` 在 PATH 中；
+   - macOS：`brew install ffmpeg`；
+   - Linux：`sudo apt install ffmpeg` / `sudo dnf install ffmpeg` 等；
+   - 或手动放到 `.local-tools/ffmpeg/bin/ffmpeg.exe`（Windows）/ `.local-tools/ffmpeg/bin/ffmpeg`（macOS/Linux），或设置 `PPTVS_FFMPEG` 指向可执行文件。
 3. 一个可用的 LLM provider：默认使用智谱，也可配置其它 OpenAI 兼容服务。
 
 ### 配置
@@ -167,6 +191,7 @@ PPTVS_IMAGE_PROVIDER=placeholder
 | `PPTVS_HOST` | `127.0.0.1` | 监听地址 |
 | `PPTVS_PORT` | `8767` | 服务端口 |
 | `PPTVS_VOICE` | `zh-CN-XiaoxiaoNeural` | Edge TTS 中文音色 |
+| `PPTVS_SUBTITLE_FONT` | 按平台自动选择 | 字幕字体名；Linux 需已安装对应中文字体 |
 | `PPTVS_FFMPEG` | 自动探测 | FFmpeg 可执行文件或所在目录 |
 
 ## API（本地）

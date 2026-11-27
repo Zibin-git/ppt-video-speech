@@ -54,6 +54,18 @@ PORT = env_int("PPTVS_PORT", 8767)
 VOICE = os.environ.get("PPTVS_VOICE", "zh-CN-XiaoxiaoNeural")
 
 
+def _default_subtitle_font():
+    """Pick a common CJK font per OS; always overridable by PPTVS_SUBTITLE_FONT."""
+    if sys.platform == "win32":
+        return "Microsoft YaHei"
+    if sys.platform == "darwin":
+        return "PingFang SC"
+    return "Noto Sans CJK SC"
+
+
+SUBTITLE_FONT = os.environ.get("PPTVS_SUBTITLE_FONT", "").strip() or _default_subtitle_font()
+
+
 def get_key():
     """Return the Zhipu API key from env/.env, with a Windows registry fallback."""
     key = os.environ.get("ZHIPU_API_KEY", "").strip()
