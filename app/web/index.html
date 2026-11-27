@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>增强版 PPT生成视频演讲app</title>
+<style>
+:root{--bg:#0f1115;--panel:#181b21;--panel2:#20242c;--line:#343945;--text:#edf0f5;
+  --muted:#9aa4b2;--accent:#6ec7d9;--accent2:#e0b978;--ok:#5fd0a6;--err:#f7768e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6}
+header{padding:16px 26px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#13161b}
+h1{font-size:17px;margin:0;color:var(--accent);font-weight:700}
+.sub{font-size:12px;color:var(--muted)}
+.health{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11px;color:var(--muted)}
+.pill.ok{color:var(--ok);border-color:#2f5d50}.pill.bad{color:var(--err);border-color:#6b3540}
+main{max-width:1460px;margin:0 auto;padding:22px 26px 60px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px}
+@media(max-width:1050px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
+.card h2{font-size:14px;margin:0 0 12px;font-weight:600}
+.card h2 span{color:var(--accent);margin-right:8px}
+.hint{font-size:12px;color:var(--muted);margin-top:9px}
+.drop{border:1.5px dashed #465060;border-radius:10px;padding:22px;text-align:center;color:var(--muted);cursor:pointer;background:#151920;transition:.2s}
+.drop:hover,.drop.over{border-color:var(--accent);color:var(--accent);background:#17242a}
+input[type=file]{display:none}
+textarea,input[type=text]{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:10px 12px;font-family:inherit;font-size:13px;line-height:1.65}
+textarea:focus,input:focus{outline:none;border-color:var(--accent)}
+select{background:var(--panel2);border:1px solid var(--line);border-radius:7px;color:var(--text);padding:7px 10px;font-size:13px}
+button{font-family:inherit}
+.primary{background:var(--accent);color:#0a1b20;border:none;border-radius:8px;padding:9px 17px;font-size:13px;font-weight:700;cursor:pointer}
+.primary:disabled{opacity:.42;cursor:not-allowed}
+.ghost{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer}
+.ghost:hover{border-color:var(--accent)}
+.ghost:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.msg{padding:9px 12px;border-radius:8px;font-size:12px;margin:10px 0 0;display:none}
+.msg.err{display:block;background:#3a2027;color:var(--err)}.msg.ok{display:block;background:#1b3a32;color:var(--ok)}
+.slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:12px;max-height:230px;overflow:auto}
+.slide{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel2);font-size:12px}
+.slide b{color:var(--accent2);display:block;margin-bottom:4px;font-size:11px}
+.slide div{color:var(--muted);max-height:54px;overflow:hidden}
+.box{background:#141922;border:1px solid #354253;border-radius:9px;padding:12px;color:#cfd8e6;font-size:12px;line-height:1.85;white-space:pre-wrap;word-break:break-word;max-height:170px;overflow:auto}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.tag{font-size:11px;border:1px solid #5a5734;background:#2a271a;color:var(--accent2);border-radius:999px;padding:3px 9px}
+.story{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:var(--panel2)}
+.story h3{font-size:13px;margin:0 0 8px;color:var(--accent)}
+.story label{font-size:11px;color:var(--muted);display:block;margin:7px 0 4px}
+.story textarea{min-height:66px;font-size:12px}
+.story input[type=text]{font-size:12px}
+.story .meta{font-size:11px;color:var(--muted);margin-top:6px}
+.kp{font-size:12px;color:#cbd3df;margin:5px 0;padding-left:8px;border-left:2px solid #43505f}
+.status{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+.dot.running{background:var(--accent2);animation:pulse 1.2s infinite}
+.dot.done{background:var(--ok)}.dot.failed{background:var(--err)}
+@keyframes pulse{50%{opacity:.3}}
+.stage{font-size:13px;color:var(--text)}
+.bar{height:5px;background:var(--panel2);border-radius:5px;overflow:hidden;margin:12px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s}
+pre{background:#101318;border:1px solid var(--line);border-radius:8px;padding:11px;color:#9fb0c2;font-size:11px;line-height:1.55;max-height:210px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:0}
+.videos{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.v{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:var(--panel2);font-size:12px}
+.v a{color:var(--accent);text-decoration:none}
+.history{display:flex;flex-direction:column;gap:7px;max-height:260px;overflow:auto}
+.item{border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:var(--panel2);cursor:pointer;display:flex;gap:9px;align-items:center;font-size:12px}
+.item:hover{border-color:var(--accent)}
+.item .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .s{font-size:11px;color:var(--muted)}
+.empty{color:var(--muted);font-size:12px;padding:6px 0}
+.badge{font-size:11px;color:var(--accent2);border:1px solid #5a4a2e;border-radius:6px;padding:2px 7px;margin-left:6px}
+.serial{font-size:11px;color:var(--accent2);border-left:2px solid var(--accent2);padding-left:9px;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>增强版 PPT生成视频演讲app</h1>
+  <span class="sub">PPT → 关键点逻辑 → 故事 → 逐故事视频 → 翻页演讲 HTML</span>
+  <div class="health" id="health"></div>
+</header>
+<main>
+<section>
+  <div class="card">
+    <h2><span>1</span>上传 PPTX</h2>
+    <label class="drop" id="drop">点击选择或拖拽 .pptx 文件到这里<br><span style="font-size:11px">仅在本机解析，不上传云端；支持幻灯片文本与备注</span></label>
+    <input type="file" id="file" accept=".pptx">
+    <div id="msg1" class="msg"></div>
+    <div class="slides" id="slides"></div>
+    <div class="row"><input type="text" id="focus" placeholder="可选：演讲目标/风格要求，例如「面向新人、偏技术、语气亲切」"></div>
+  </div>
+
+  <div class="card">
+    <h2><span>2</span>关键点与故事逻辑 <span class="badge">LLM 串行分析</span></h2>
+    <div class="row">
+      <button class="primary" id="analyzeBtn" disabled>分析 PPT 关键点并编排故事</button>
+      <span class="hint" style="margin:0">按背景 → 张力 → 展开 → 落点检查逻辑自洽</span>
+    </div>
+    <div id="msg2" class="msg"></div>
+    <div id="analysis" style="display:none;margin-top:14px">
+      <h3 style="font-size:12px;color:var(--accent2);margin:0 0 6px">整体逻辑主线</h3>
+      <div class="box" id="logic"></div>
+      <h3 style="font-size:12px;color:var(--accent2);margin:14px 0 6px">Key points</h3>
+      <div id="points"></div>
+      <h3 style="font-size:12px;color:var(--accent2);margin:14px 0 6px">故事编排（梗概与关键词可修改）</h3>
+      <div id="storyEditor"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span>3</span>生成演讲视频</h2>
+    <div class="row">
+      <input type="text" id="title" placeholder="演讲标题" style="flex:1;min-width:180px">
+      <select id="aspect"><option value="16:9">16:9 横屏</option><option value="9:16">9:16 竖屏</option><option value="1:1">1:1 方形</option></select>
+      <button class="primary" id="genBtn" disabled>生成全部故事视频</button>
+    </div>
+    <div class="serial">严格逐个执行：故事 1 脚本 → 故事 1 视频 → 故事 2 脚本 → …… → 最后合成 HTML。不会并行调用 LLM 或视频接口，避免堵塞。</div>
+    <div id="msg3" class="msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>历史任务</h2>
+    <div class="history" id="history"><div class="empty">加载中……</div></div>
+  </div>
+</section>
+
+<section>
+  <div class="card">
+    <h2><span>4</span>生成进度</h2>
+    <div class="status"><span class="dot" id="dot"></span><span class="stage" id="stage">尚未开始</span></div>
+    <div class="bar"><i id="bar"></i></div>
+    <pre id="log">等待任务提交……</pre>
+    <div class="videos" id="videos"></div>
+  </div>
+  <div class="card">
+    <h2><span>5</span>演讲 HTML</h2>
+    <div class="hint">所有故事视频完成后自动生成翻页式演讲页面；每页一个故事，可用 ← → 键或按钮翻页，视频播完自动进入下一页。</div>
+    <div class="row">
+      <button class="ghost" id="openBtn" disabled>打开演讲 HTML</button>
+      <a class="ghost" id="zipBtn" style="display:none;text-decoration:none">下载完整演讲包（HTML + 全部视频）</a>
+    </div>
+    <div class="hint" id="presentHint" style="margin-top:14px">尚未生成。</div>
+  </div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let slides=[],analysis=null,currentTask=null,timer=null,uploadName='';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function msg(id,text,type){const el=$(id);el.className='msg'+(text?' '+type:'');el.textContent=text||'';}
+async function api(path,opts){const r=await fetch(path,opts);const d=await r.json();if(!r.ok||d.error)throw new Error(d.error||('HTTP '+r.status));return d;}
+
+async function health(){
+  try{const h=await api('/api/health');
+    $('health').innerHTML='<span class="pill '+(h.key_present?'ok':'bad')+'">智谱 Key '+(h.key_present?'就绪':'缺失')+'</span>'+
+      '<span class="pill '+(h.scene?'ok':'bad')+'">分镜引擎 '+(h.scene?'就绪':'缺失')+'</span>'+
+      '<span class="pill '+(h.ffmpeg?'ok':'bad')+'">FFmpeg '+(h.ffmpeg?'就绪':'缺失')+'</span>'+
+      '<span class="pill '+(h.python?'ok':'bad')+'">Python '+(h.python?'就绪':'缺失')+'</span>'+
+      '<span class="pill">端口 '+h.port+' · 排队 '+h.queued+'</span>';
+  }catch(e){}
+}
+
+const drop=$('drop');
+drop.onclick=()=>$('file').click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over');};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);};
+$('file').onchange=e=>{if(e.target.files[0])handleFile(e.target.files[0]);};
+
+async function handleFile(f){
+  if(!f.name.toLowerCase().endsWith('.pptx')){msg('msg1','请选择 .pptx 文件','err');return;}
+  msg('msg1','解析中：'+f.name,'');$('slides').innerHTML='';uploadName=f.name.replace(/\.pptx$/i,'');
+  $('title').value=uploadName;
+  try{
+    const data=await new Promise((res,rej)=>{const rd=new FileReader();rd.onload=()=>res(rd.result);rd.onerror=rej;rd.readAsDataURL(f);});
+    const d=await api('/api/ppt/parse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:f.name,data})});
+    slides=d.slides;
+    $('slides').innerHTML=slides.map(s=>'<div class="slide"><b>第 '+s.index+' 页 · '+esc(s.title||'无标题')+'</b><div>'+esc((s.bullets||[]).slice(0,4).join(' / '))+'</div></div>').join('');
+    $('analyzeBtn').disabled=false;msg('msg1','已解析 '+slides.length+' 页。可填写演讲目标后开始分析。','ok');
+    analysis=null;$('analysis').style.display='none';$('genBtn').disabled=true;
+  }catch(e){msg('msg1','解析失败：'+e.message,'err');}
+}
+
+$('analyzeBtn').onclick=async()=>{
+  const btn=$('analyzeBtn');btn.disabled=true;btn.textContent='分析中（串行调用）…';msg('msg2','');
+  try{
+    const d=await api('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({slides,focus:$('focus').value.trim()})});
+    analysis=d;
+    $('logic').textContent=d.logic||'（未给出逻辑主线）';
+    $('points').innerHTML=(d.key_points||[]).map(p=>'<div class="kp">#'+p.id+' '+esc(p.text)+(p.slides&&p.slides.length?' <span style="color:#6ec7d9">[页 '+p.slides.join(',')+']</span>':'')+'</div>').join('');
+    $('storyEditor').innerHTML=(d.stories||[]).map((s,i)=>
+      '<div class="story" data-i="'+i+'"><h3>故事 '+(i+1)+' · '+esc(s.title)+'</h3>'+
+      '<label>标题</label><input type="text" class="stitle" value="'+esc(s.title)+'">'+
+      '<label>故事梗概（将用于生成视频脚本）</label><textarea class="ssyn">'+esc(s.synopsis)+'</textarea>'+
+      '<label>英文画面关键词（英文逗号分隔）</label><input type="text" class="skw" value="'+esc((s.keywords||[]).join(', '))+'">'+
+      '<div class="meta">覆盖关键点 #'+(s.point_ids||[]).join(', #')+'</div></div>').join('');
+    $('analysis').style.display='block';$('genBtn').disabled=false;
+    if(d.source==='local_fallback')msg('msg2','LLM 分析不可用，已用本地逻辑分组兜底：'+(d.fallback_reason||''),'err');
+    else msg('msg2','分析完成（'+esc(d.model||'LLM')+'）：'+(d.stories||[]).length+' 个故事，梗概可直接修改。','ok');
+  }catch(e){msg('msg2','分析失败：'+e.message,'err');}
+  finally{btn.disabled=false;btn.textContent='分析 PPT 关键点并编排故事';}
+};
+
+$('genBtn').onclick=async()=>{
+  const stories=[...document.querySelectorAll('.story')].map(el=>({
+    title:el.querySelector('.stitle').value.trim(),
+    synopsis:el.querySelector('.ssyn').value.trim(),
+    keywords:el.querySelector('.skw').value.split(/[,，]/).map(x=>x.trim()).filter(Boolean),
+    point_ids:(analysis.stories[Number(el.dataset.i)].point_ids||[])
+  }));
+  if(!stories.length||stories.some(s=>!s.synopsis)){msg('msg3','请确认每个故事都有梗概','err');return;}
+  const btn=$('genBtn');btn.disabled=true;btn.textContent='提交中…';msg('msg3','');
+  try{
+    const d=await api('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({title:$('title').value.trim()||uploadName||'PPT 视频演讲',
+        analysis,stories,aspect:$('aspect').value,slide_count:slides.length})});
+    currentTask=d.task_id;$('openBtn').disabled=true;$('zipBtn').style.display='none';
+    $('log').textContent='任务已提交，排队位置 '+d.queued+'……';$('videos').innerHTML='';
+    startPoll();loadHistory();
+  }catch(e){msg('msg3','提交失败：'+e.message,'err');}
+  finally{btn.disabled=false;btn.textContent='生成全部故事视频';}
+};
+
+function setStatus(state,stage,idx,total){
+  $('dot').className='dot '+(state||'');
+  $('stage').textContent=stage||'—';
+  let pct=state==='done'?100:state==='failed'?100:8;
+  if(total>0&&state==='running')pct=Math.min(96,8+Math.max(0,idx-1)/total*92+(stage.indexOf('视频')>=0?4:0));
+  $('bar').style.width=pct+'%';
+}
+async function poll(){
+  if(!currentTask)return;
+  try{
+    const d=await api('/api/status?id='+currentTask);
+    setStatus(d.state,d.stage,d.story_index,d.story_total);
+    $('log').textContent=d.log||'（暂无日志）';
+    $('videos').innerHTML=(d.videos||[]).map(v=>'<div class="v"><span>'+esc(v.title||v.name)+'</span><a href="/files/'+currentTask+'/'+encodeURIComponent(v.name)+'" target="_blank">查看视频 ('+(v.size/1048576).toFixed(1)+' MB)</a></div>').join('');
+    if(d.presentation){
+      $('openBtn').disabled=false;
+      const z=$('zipBtn');z.style.display='inline-block';z.href='/api/download?id='+currentTask+'&kind=zip';
+      $('presentHint').textContent='presentation.html 已生成，共 '+d.story_total+' 页故事视频。';
+      msg('msg3','演讲 HTML 已就绪。','ok');
+    }
+    if(d.state==='failed'){msg('msg3','生成失败：'+d.error,'err');}
+    if(d.state==='done'||d.state==='failed'){stopPoll();loadHistory();health();}
+  }catch(e){$('log').textContent='查询失败：'+e.message;}
+}
+function startPoll(){stopPoll();poll();timer=setInterval(poll,2500);}
+function stopPoll(){if(timer){clearInterval(timer);timer=null;}}
+$('openBtn').onclick=()=>{if(currentTask)window.open('/files/'+currentTask+'/presentation.html','_blank');};
+
+async function loadHistory(){
+  try{const d=await api('/api/tasks');
+    if(!d.tasks.length){$('history').innerHTML='<div class="empty">还没有任务。</div>';return;}
+    $('history').innerHTML=d.tasks.map(t=>'<div class="item" data-id="'+t.id+'"><span class="dot '+(t.state==='done'?'done':t.state==='failed'?'failed':'')+'"></span>'+
+      '<span class="t">'+esc(t.title)+'</span><span class="s">'+t.stories+' 个故事 · '+(t.state==='done'?'完成':esc(t.stage||t.state))+'</span></div>').join('');
+    document.querySelectorAll('.item').forEach(el=>el.onclick=()=>{currentTask=el.dataset.id;$('stage').textContent='历史任务';$('log').textContent='点击「打开演讲 HTML」查看该任务的翻页演讲。';
+      api('/api/status?id='+currentTask).then(d=>{
+        if(d.presentation){$('openBtn').disabled=false;const z=$('zipBtn');z.style.display='inline-block';z.href='/api/download?id='+currentTask+'&kind=zip';}
+        $('videos').innerHTML=(d.videos||[]).map(v=>'<div class="v"><span>'+esc(v.title||v.name)+'</span><a href="/files/'+currentTask+'/'+encodeURIComponent(v.name)+'" target="_blank">查看视频</a></div>').join('');
+      }).catch(()=>{});});
+  }catch(e){$('history').innerHTML='<div class="empty">加载失败：'+esc(e.message)+'</div>';}
+}
+health();loadHistory();setInterval(health,15000);
+</script>
+</body>
+</html>

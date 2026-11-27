@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ppt-video-speech"
+version = "0.1.0"
+description = "Turn a PPTX into key-point analysis, story videos and a flip-book presentation HTML"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = [
+    "edge-tts>=7.0,<8",
+    "certifi>=2024.1.1",
+]
+
+[project.scripts]
+ppt-video-speech = "app.server:main"
+
+[tool.setuptools]
+packages = ["app"]

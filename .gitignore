@@ -1,0 +1,28 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Local configuration and secrets
+.env
+.env.local
+
+# Local runtime tools (FFmpeg binaries are not committed)
+.local-tools/
+tools/ffmpeg/
+
+# Generated data
+app/tasks/*
+!app/tasks/.gitkeep
+storage/*
+!storage/uploads/
+storage/uploads/*
+!storage/uploads/.gitkeep
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
