@@ -110,6 +110,8 @@ python -m venv .venv
 
 浏览器打开 `http://127.0.0.1:8767`。页面顶部状态灯全绿即表示 Key / Python / FFmpeg / 分镜引擎就绪。
 
+> **注意：不能直接用浏览器双击打开 `app/web/index.html`。** 它是前后端分离的前端页面，PPT 解析、LLM 分析和视频生成都要通过 `/api/...` 调用本地 Python 服务。用 `file://` 直接打开时这些请求会失败（表现为「上传 PPT 后解析失败 / Failed to fetch」）。必须先按上面步骤启动服务，再通过 `http://` 地址访问。页面在 `file://` 下会显示醒目提示并禁用按钮。
+
 停止服务：`scripts/stop.ps1`（PowerShell）或 `scripts/stop.sh`；默认只停 8767 端口。
 
 ## 使用流程

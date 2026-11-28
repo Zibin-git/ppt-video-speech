@@ -147,7 +147,27 @@ const $=id=>document.getElementById(id);
 let slides=[],analysis=null,currentTask=null,timer=null,uploadName='';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function msg(id,text,type){const el=$(id);el.className='msg'+(text?' '+type:'');el.textContent=text||'';}
-async function api(path,opts){const r=await fetch(path,opts);const d=await r.json();if(!r.ok||d.error)throw new Error(d.error||('HTTP '+r.status));return d;}
+
+const LOCAL_URL='http://127.0.0.1:8767';
+if(location.protocol!=='http:'&&location.protocol!=='https:'){
+  const banner=document.createElement('div');
+  banner.style.cssText='padding:14px 26px;background:#3a2027;color:#f7768e;border-bottom:1px solid #6b3540;font-size:13px;line-height:1.8';
+  banner.innerHTML='<b>请通过本地服务打开本页面，不要直接双击 HTML 文件。</b><br>'+
+    '本应用需要 Python 后端处理 PPT 解析、LLM 分析与视频生成。请先运行 '+
+    '<code>scripts/start.bat</code>（Windows）或 <code>bash scripts/start.sh</code>（macOS / Linux），'+
+    '然后访问 <b>'+LOCAL_URL+'</b>。';
+  document.body.insertBefore(banner,document.body.firstChild);
+  document.querySelectorAll('button,input[type=file]').forEach(el=>{el.disabled=true;});
+  const dropEl=$('drop');if(dropEl)dropEl.style.display='none';
+}
+async function api(path,opts){
+  if(location.protocol!=='http:'&&location.protocol!=='https:')throw new Error('请先启动服务，再用 '+LOCAL_URL+' 打开页面');
+  let r;
+  try{r=await fetch(path,opts);}catch(e){throw new Error('无法连接后端服务，请先运行启动脚本并访问 '+LOCAL_URL);}
+  const d=await r.json();
+  if(!r.ok||d.error)throw new Error(d.error||('HTTP '+r.status));
+  return d;
+}
 
 async function health(){
   try{const h=await api('/api/health');

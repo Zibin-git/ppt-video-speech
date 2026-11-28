@@ -6,6 +6,7 @@
 
 - Python 3.9+。启动脚本会在仓库内创建 `.venv` 并安装 `requirements.txt`。
 - 依赖只有两个：`edge-tts`（语音合成）、`certifi`（证书）。PPTX 解析用标准库，不需要 `python-pptx`。
+- **必须用服务方式打开页面**：`app/web/index.html` 只是前端，上传 PPT、LLM 分析、视频生成都依赖后端 `/api/...` 接口。直接双击 HTML（`file://`）会导致解析失败。请先启动服务，再访问 `http://127.0.0.1:8767`。
 
 ### FFmpeg
 
