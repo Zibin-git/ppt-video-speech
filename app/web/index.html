@@ -148,7 +148,7 @@ let slides=[],analysis=null,currentTask=null,timer=null,uploadName='';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function msg(id,text,type){const el=$(id);el.className='msg'+(text?' '+type:'');el.textContent=text||'';}
 
-const LOCAL_URL='http://127.0.0.1:8767';
+const LOCAL_URL='http://127.0.0.1:8768';
 if(location.protocol!=='http:'&&location.protocol!=='https:'){
   const banner=document.createElement('div');
   banner.style.cssText='padding:14px 26px;background:#3a2027;color:#f7768e;border-bottom:1px solid #6b3540;font-size:13px;line-height:1.8';
@@ -175,6 +175,7 @@ async function health(){
       '<span class="pill '+(h.scene?'ok':'bad')+'">分镜引擎 '+(h.scene?'就绪':'缺失')+'</span>'+
       '<span class="pill '+(h.ffmpeg?'ok':'bad')+'">FFmpeg '+(h.ffmpeg?'就绪':'缺失')+'</span>'+
       '<span class="pill '+(h.python?'ok':'bad')+'">Python '+(h.python?'就绪':'缺失')+'</span>'+
+      '<span class="pill ok">版本 '+(h.edition||'unknown')+'</span>'+
       '<span class="pill">端口 '+h.port+' · 排队 '+h.queued+'</span>';
   }catch(e){}
 }

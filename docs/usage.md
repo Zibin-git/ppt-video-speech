@@ -6,7 +6,7 @@
 
 - Python 3.9+。启动脚本会在仓库内创建 `.venv` 并安装 `requirements.txt`。
 - 依赖只有两个：`edge-tts`（语音合成）、`certifi`（证书）。PPTX 解析用标准库，不需要 `python-pptx`。
-- **必须用服务方式打开页面**：`app/web/index.html` 只是前端，上传 PPT、LLM 分析、视频生成都依赖后端 `/api/...` 接口。直接双击 HTML（`file://`）会导致解析失败。请先启动服务，再访问 `http://127.0.0.1:8767`。
+- **必须用服务方式打开页面**：`app/web/index.html` 只是前端，上传 PPT、LLM 分析、视频生成都依赖后端 `/api/...` 接口。直接双击 HTML（`file://`）会导致解析失败。请先启动服务，再访问 `http://127.0.0.1:8768`。
 
 ### FFmpeg
 
@@ -51,9 +51,9 @@ PPTVS_IMAGE_API_KEY=你的出图密钥
 
 ## 2. 启动与停止
 
-Windows 双击 `scripts/start.bat`，或在 PowerShell 中运行；macOS/Linux 执行 `./scripts/start.sh`。启动后浏览器自动打开 `http://127.0.0.1:8767`。
+Windows 双击 `scripts/start.bat`，或在 PowerShell 中运行；macOS/Linux 执行 `./scripts/start.sh`。启动后浏览器自动打开 `http://127.0.0.1:8768`。
 
-停止：Windows 用 PowerShell 运行 `scripts/stop.ps1`；macOS/Linux 执行 `./scripts/stop.sh`。默认只停止 8767 端口上的进程，可通过 `PPTVS_PORT` 修改。
+停止：Windows 用 PowerShell 运行 `scripts/stop.ps1`；macOS/Linux 执行 `./scripts/stop.sh`。默认只停止 8768 端口上的进程，可通过 `PPTVS_PORT` 修改。
 
 ## 3. 网页操作
 

@@ -8,5 +8,5 @@ if not exist ".venv\Scripts\python.exe" (
 )
 ".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -r requirements.txt || exit /b 1
 start "" ".venv\Scripts\pythonw.exe" -m app.server
-echo Starting PPT Video Speech at http://127.0.0.1:8767
+echo Starting PPT Video Speech (standalone) at http://127.0.0.1:8768
 endlocal

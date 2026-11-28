@@ -1,5 +1,5 @@
 # Stop only the PPT Video Speech service on the configured port.
-$port = 8767
+$port = 8768
 if ($env:PPTVS_PORT) { $port = [int]$env:PPTVS_PORT }
 $conns = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
 if (-not $conns) {

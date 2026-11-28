@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-port="${PPTVS_PORT:-8767}"
+port="${PPTVS_PORT:-8768}"
 if command -v lsof >/dev/null 2>&1; then
   pids="$(lsof -ti tcp:"$port" || true)"
 elif command -v fuser >/dev/null 2>&1; then

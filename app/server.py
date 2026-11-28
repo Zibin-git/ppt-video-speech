@@ -248,6 +248,8 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/health":
                 self._json({
                     "ok": True,
+                    "edition": config.EDITION,
+                    "repo_root": str(BASE),
                     "port": PORT,
                     "key_present": llm.credentials_ready(),
                     "provider": llm.get_llm_provider().name,

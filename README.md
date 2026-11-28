@@ -108,11 +108,11 @@ python -m venv .venv
 .venv/bin/python -m app.server                        # Windows: .venv\Scripts\python.exe
 ```
 
-浏览器打开 `http://127.0.0.1:8767`。页面顶部状态灯全绿即表示 Key / Python / FFmpeg / 分镜引擎就绪。
+浏览器打开 `http://127.0.0.1:8768`。页面顶部状态灯全绿即表示 Key / Python / FFmpeg / 分镜引擎就绪。
 
 > **注意：不能直接用浏览器双击打开 `app/web/index.html`。** 它是前后端分离的前端页面，PPT 解析、LLM 分析和视频生成都要通过 `/api/...` 调用本地 Python 服务。用 `file://` 直接打开时这些请求会失败（表现为「上传 PPT 后解析失败 / Failed to fetch」）。必须先按上面步骤启动服务，再通过 `http://` 地址访问。页面在 `file://` 下会显示醒目提示并禁用按钮。
 
-停止服务：`scripts/stop.ps1`（PowerShell）或 `scripts/stop.sh`；默认只停 8767 端口。
+停止服务：`scripts/stop.ps1`（PowerShell）或 `scripts/stop.sh`；默认只停 8768 端口。
 
 ## 使用流程
 
@@ -191,7 +191,7 @@ PPTVS_IMAGE_PROVIDER=placeholder
 | `PPTVS_IMAGE_PATH` | `/images/generations` | 其它出图服务路径 |
 | `PPTVS_IMAGE_API_KEY` | 无 | 其它出图服务密钥 |
 | `PPTVS_HOST` | `127.0.0.1` | 监听地址 |
-| `PPTVS_PORT` | `8767` | 服务端口 |
+| `PPTVS_PORT` | `8768` | 服务端口 |
 | `PPTVS_VOICE` | `zh-CN-XiaoxiaoNeural` | Edge TTS 中文音色 |
 | `PPTVS_SUBTITLE_FONT` | 按平台自动选择 | 字幕字体名；Linux 需已安装对应中文字体 |
 | `PPTVS_FFMPEG` | 自动探测 | FFmpeg 可执行文件或所在目录 |

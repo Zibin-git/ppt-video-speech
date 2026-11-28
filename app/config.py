@@ -50,7 +50,10 @@ def env_int(name, default):
 
 
 HOST = os.environ.get("PPTVS_HOST", "127.0.0.1")
-PORT = env_int("PPTVS_PORT", 8767)
+# The original/enhanced app keeps 8767. This standalone repo defaults to 8768
+# so both can run side by side without fighting over the same port.
+PORT = env_int("PPTVS_PORT", 8768)
+EDITION = "github-standalone"
 VOICE = os.environ.get("PPTVS_VOICE", "zh-CN-XiaoxiaoNeural")
 
 
