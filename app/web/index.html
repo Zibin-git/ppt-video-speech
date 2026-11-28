@@ -70,6 +70,11 @@ pre{background:#101318;border:1px solid var(--line);border-radius:8px;padding:11
 .empty{color:var(--muted);font-size:12px;padding:6px 0}
 .badge{font-size:11px;color:var(--accent2);border:1px solid #5a4a2e;border-radius:6px;padding:2px 7px;margin-left:6px}
 .serial{font-size:11px;color:var(--accent2);border-left:2px solid var(--accent2);padding-left:9px;margin-top:10px}
+.oneshot{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.oneshot-label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer}
+.oneshot-label input{width:auto}
+#oneShotBtn{background:var(--accent2);color:#1a1408}
+#oneShotBtn:disabled{opacity:.42}
 </style>
 </head>
 <body>
@@ -87,6 +92,11 @@ pre{background:#101318;border:1px solid var(--line);border-radius:8px;padding:11
     <div id="msg1" class="msg"></div>
     <div class="slides" id="slides"></div>
     <div class="row"><input type="text" id="focus" placeholder="可选：演讲目标/风格要求，例如「面向新人、偏技术、语气亲切」"></div>
+    <div class="oneshot">
+      <div class="row"><button class="primary" id="oneShotBtn" disabled>⚡ 一键跑完：分析 → 生成 → 自动演示</button></div>
+      <div class="row"><label class="oneshot-label"><input type="checkbox" id="autoOpen" checked> 生成完毕后自动打开演讲 HTML 演示（新标签页）</label></div>
+      <div class="hint">上传后点此按钮，自动完成关键点分析、逐故事视频生成，并在完成后自动弹出翻页演讲页。全程严格串行，不会并行调用 LLM 或视频接口。</div>
+    </div>
   </div>
 
   <div class="card">
@@ -145,6 +155,7 @@ pre{background:#101318;border:1px solid var(--line);border-radius:8px;padding:11
 <script>
 const $=id=>document.getElementById(id);
 let slides=[],analysis=null,currentTask=null,timer=null,uploadName='';
+let oneShotActive=false,autoOpenArmed=false,autoOpenDone=false,autoOpenWindow=null;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function msg(id,text,type){const el=$(id);el.className='msg'+(text?' '+type:'');el.textContent=text||'';}
 
@@ -196,50 +207,86 @@ async function handleFile(f){
     const d=await api('/api/ppt/parse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:f.name,data})});
     slides=d.slides;
     $('slides').innerHTML=slides.map(s=>'<div class="slide"><b>第 '+s.index+' 页 · '+esc(s.title||'无标题')+'</b><div>'+esc((s.bullets||[]).slice(0,4).join(' / '))+'</div></div>').join('');
-    $('analyzeBtn').disabled=false;msg('msg1','已解析 '+slides.length+' 页。可填写演讲目标后开始分析。','ok');
+    $('analyzeBtn').disabled=false;$('oneShotBtn').disabled=false;msg('msg1','已解析 '+slides.length+' 页。可填写演讲目标后逐步操作，或直接点「一键跑完」。','ok');
     analysis=null;$('analysis').style.display='none';$('genBtn').disabled=true;
   }catch(e){msg('msg1','解析失败：'+e.message,'err');}
 }
 
+function renderAnalysis(d){
+  analysis=d;
+  $('logic').textContent=d.logic||'（未给出逻辑主线）';
+  $('points').innerHTML=(d.key_points||[]).map(p=>'<div class="kp">#'+p.id+' '+esc(p.text)+(p.slides&&p.slides.length?' <span style="color:#6ec7d9">[页 '+p.slides.join(',')+']</span>':'')+'</div>').join('');
+  $('storyEditor').innerHTML=(d.stories||[]).map((s,i)=>
+    '<div class="story" data-i="'+i+'"><h3>故事 '+(i+1)+' · '+esc(s.title)+'</h3>'+
+    '<label>标题</label><input type="text" class="stitle" value="'+esc(s.title)+'">'+
+    '<label>故事梗概（将用于生成视频脚本）</label><textarea class="ssyn">'+esc(s.synopsis)+'</textarea>'+
+    '<label>英文画面关键词（英文逗号分隔）</label><input type="text" class="skw" value="'+esc((s.keywords||[]).join(', '))+'">'+
+    '<div class="meta">覆盖关键点 #'+(s.point_ids||[]).join(', #')+'</div></div>').join('');
+  $('analysis').style.display='block';$('genBtn').disabled=false;
+  if(d.source==='local_fallback')msg('msg2','LLM 分析不可用，已用本地逻辑分组兜底：'+(d.fallback_reason||''),'err');
+  else msg('msg2','分析完成（'+esc(d.model||'LLM')+'）：'+(d.stories||[]).length+' 个故事，梗概可直接修改。','ok');
+  return d;
+}
+async function runAnalyze(){
+  return await api('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({slides,focus:$('focus').value.trim()})});
+}
 $('analyzeBtn').onclick=async()=>{
   const btn=$('analyzeBtn');btn.disabled=true;btn.textContent='分析中（串行调用）…';msg('msg2','');
-  try{
-    const d=await api('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({slides,focus:$('focus').value.trim()})});
-    analysis=d;
-    $('logic').textContent=d.logic||'（未给出逻辑主线）';
-    $('points').innerHTML=(d.key_points||[]).map(p=>'<div class="kp">#'+p.id+' '+esc(p.text)+(p.slides&&p.slides.length?' <span style="color:#6ec7d9">[页 '+p.slides.join(',')+']</span>':'')+'</div>').join('');
-    $('storyEditor').innerHTML=(d.stories||[]).map((s,i)=>
-      '<div class="story" data-i="'+i+'"><h3>故事 '+(i+1)+' · '+esc(s.title)+'</h3>'+
-      '<label>标题</label><input type="text" class="stitle" value="'+esc(s.title)+'">'+
-      '<label>故事梗概（将用于生成视频脚本）</label><textarea class="ssyn">'+esc(s.synopsis)+'</textarea>'+
-      '<label>英文画面关键词（英文逗号分隔）</label><input type="text" class="skw" value="'+esc((s.keywords||[]).join(', '))+'">'+
-      '<div class="meta">覆盖关键点 #'+(s.point_ids||[]).join(', #')+'</div></div>').join('');
-    $('analysis').style.display='block';$('genBtn').disabled=false;
-    if(d.source==='local_fallback')msg('msg2','LLM 分析不可用，已用本地逻辑分组兜底：'+(d.fallback_reason||''),'err');
-    else msg('msg2','分析完成（'+esc(d.model||'LLM')+'）：'+(d.stories||[]).length+' 个故事，梗概可直接修改。','ok');
-  }catch(e){msg('msg2','分析失败：'+e.message,'err');}
+  try{renderAnalysis(await runAnalyze());}
+  catch(e){msg('msg2','分析失败：'+e.message,'err');}
   finally{btn.disabled=false;btn.textContent='分析 PPT 关键点并编排故事';}
 };
 
-$('genBtn').onclick=async()=>{
-  const stories=[...document.querySelectorAll('.story')].map(el=>({
+function collectStories(){
+  return [...document.querySelectorAll('.story')].map(el=>({
     title:el.querySelector('.stitle').value.trim(),
     synopsis:el.querySelector('.ssyn').value.trim(),
     keywords:el.querySelector('.skw').value.split(/[,，]/).map(x=>x.trim()).filter(Boolean),
     point_ids:(analysis.stories[Number(el.dataset.i)].point_ids||[])
   }));
+}
+async function submitGenerate(stories){
+  const d=await api('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({title:$('title').value.trim()||uploadName||'PPT 视频演讲',
+      analysis,stories,aspect:$('aspect').value,slide_count:slides.length})});
+  currentTask=d.task_id;$('openBtn').disabled=true;$('zipBtn').style.display='none';
+  $('log').textContent='任务已提交，排队位置 '+d.queued+'……';$('videos').innerHTML='';
+  startPoll();loadHistory();
+  return d;
+}
+$('genBtn').onclick=async()=>{
+  const stories=collectStories();
   if(!stories.length||stories.some(s=>!s.synopsis)){msg('msg3','请确认每个故事都有梗概','err');return;}
+  autoOpenArmed=false;
   const btn=$('genBtn');btn.disabled=true;btn.textContent='提交中…';msg('msg3','');
-  try{
-    const d=await api('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({title:$('title').value.trim()||uploadName||'PPT 视频演讲',
-        analysis,stories,aspect:$('aspect').value,slide_count:slides.length})});
-    currentTask=d.task_id;$('openBtn').disabled=true;$('zipBtn').style.display='none';
-    $('log').textContent='任务已提交，排队位置 '+d.queued+'……';$('videos').innerHTML='';
-    startPoll();loadHistory();
-  }catch(e){msg('msg3','提交失败：'+e.message,'err');}
+  try{await submitGenerate(stories);}
+  catch(e){msg('msg3','提交失败：'+e.message,'err');}
   finally{btn.disabled=false;btn.textContent='生成全部故事视频';}
+};
+
+$('oneShotBtn').onclick=async()=>{
+  const btn=$('oneShotBtn');btn.disabled=true;btn.textContent='⚡ 一键跑完中…';
+  oneShotActive=true;autoOpenArmed=false;autoOpenDone=false;
+  // Open a blank tab inside the user gesture so the browser won't block the
+  // later navigation to the generated presentation.
+  autoOpenWindow=null;
+  if($('autoOpen').checked){
+    try{autoOpenWindow=window.open('about:blank','_blank');
+      if(autoOpenWindow)autoOpenWindow.document.write('<title>演讲演示准备中…</title><body style="font-family:system-ui;background:#0f1115;color:#6ec7d9;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><div style="text-align:center"><div style="font-size:40px">⏳</div><p>视频生成完成后，这里会自动开始演讲演示。</p><p style="color:#9aa4b2;font-size:12px">可先最小化此标签页，完成后会自动跳转。</p></div></body>');
+    }catch(e){autoOpenWindow=null;}
+  }
+  msg('msg2','');msg('msg3','');
+  try{
+    msg('msg2','① 正在分析关键点与故事编排…');
+    renderAnalysis(await runAnalyze());
+    const stories=collectStories();
+    if(!stories.length||stories.some(s=>!s.synopsis))throw new Error('分析结果中有故事缺少梗概，无法生成');
+    msg('msg3','② 已提交全部故事视频，正在严格逐个生成…');
+    autoOpenArmed=$('autoOpen').checked;
+    await submitGenerate(stories);
+  }catch(e){msg('msg3','一键跑完失败：'+e.message,'err');oneShotActive=false;autoOpenArmed=false;}
+  finally{btn.disabled=false;btn.textContent='⚡ 一键跑完：分析 → 生成 → 自动演示';}
 };
 
 function setStatus(state,stage,idx,total){
@@ -262,8 +309,15 @@ async function poll(){
       $('presentHint').textContent='presentation.html 已生成，共 '+d.story_total+' 页故事视频。';
       msg('msg3','演讲 HTML 已就绪。','ok');
     }
-    if(d.state==='failed'){msg('msg3','生成失败：'+d.error,'err');}
-    if(d.state==='done'||d.state==='failed'){stopPoll();loadHistory();health();}
+    if(d.state==='failed'){msg('msg3','生成失败：'+d.error,'err');if(autoOpenWindow&&!autoOpenDone){try{autoOpenWindow.close();}catch(e){}autoOpenWindow=null;}}
+    if(d.state==='done'&&autoOpenArmed&&!autoOpenDone&&d.presentation){
+      autoOpenDone=true;oneShotActive=false;
+      const url='/files/'+currentTask+'/presentation.html';
+      if(autoOpenWindow){try{autoOpenWindow.location.href=url;}catch(e){window.open(url,'_blank');}}
+      else window.open(url,'_blank');
+      msg('msg3','✅ 全部完成！演讲演示已在新标签页自动打开。','ok');
+    }
+    if(d.state==='done'||d.state==='failed'){stopPoll();loadHistory();health();oneShotActive=false;}
   }catch(e){$('log').textContent='查询失败：'+e.message;}
 }
 function startPoll(){stopPoll();poll();timer=setInterval(poll,2500);}
